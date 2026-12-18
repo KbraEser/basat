@@ -13,6 +13,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar'
+import { initials } from '@/lib/format'
 import { navGroups } from './navigation'
 
 export interface SidebarUser {
@@ -113,13 +114,4 @@ export function AppSidebar({ user, onLogout, isLoggingOut=false }: AppSidebarPro
 // "/" is only active on the dashboard itself; other items stay active on their sub-pages (/sites/123).
 function isActivePath(pathname: string, to: string) {
   return to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(to + '/')
-}
-
-function initials(fullName: string) {
-  return fullName
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0].toLocaleUpperCase('tr-TR'))
-    .join('')
 }

@@ -11,3 +11,12 @@ const timeFormat = new Intl.DateTimeFormat('tr-TR', {
   second: '2-digit',
 })
 export const formatTime = (time: number) => timeFormat.format(time)
+
+// First letters of the first two words, e.g. "Ayşe Yılmaz" → "AY"; shown where there is no photo.
+export const initials = (fullName: string) =>
+  fullName
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toLocaleUpperCase('tr-TR'))
+    .join('')
