@@ -36,3 +36,15 @@ export interface UserProfile {
   fullName: string
   role: Role
 }
+export const roleLabels: Record<Role, string> = {
+  ADMIN: 'Yönetici',
+  ENERGY_MANAGER: 'Enerji yöneticisi',
+  VIEWER: 'İzleyici',
+}
+
+// What each role may do; mirrors the @PreAuthorize rules in monitoring-service.
+export const rolePermissions: Record<Role, string[]> = {
+  ADMIN: ['Panoyu ve canlı tüketimi görüntüleme', 'Tesis ve sayaç ekleme, düzenleme, silme', 'Şirkete kullanıcı davet etme (yakında)'],
+  ENERGY_MANAGER: ['Panoyu ve canlı tüketimi görüntüleme', 'Tesis ve sayaç ekleme, düzenleme, silme'],
+  VIEWER: ['Panoyu ve canlı tüketimi görüntüleme'],
+}
