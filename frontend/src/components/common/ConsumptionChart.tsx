@@ -48,6 +48,31 @@ function bandRanges(times: number[]): BandRange[] {
   return ranges
 }
 
+interface ChartPoint {
+  time: number
+  // null for a bucket without readings: Recharts breaks the line there instead of drawing across the gap
+  consumptionKwh: number | null
+  solarKwh: number | null
+}
+
+// The backend only returns buckets that have readings; the missing ones are added back as empty points.
+function withGaps(points: ConsumptionPoint[], step: number): ChartPoint[] {
+  const byTime = new Map(points.map((point) => [Date.parse(point.time), point]))
+  const first = Date.parse(points[0].time)
+  const last = Date.parse(points.at(-1)!.time)
+  const filled: ChartPoint[] = []
+  for (let time = first; time <= last; time += step) {
+    const point = byTime.get(time)
+    filled.push({ time, consumptionKwh: point?.consumptionKwh ?? null, solarKwh: point?.solarKwh ?? null })
+  }
+  return filled
+}
+
+// One tick per Istanbul midnight, so a multi-day hourly chart labels each day once.
+function midnights(times: number[]) {
+  return times.filter((time) => Number(hourFormat.format(time)) === 0)
+}
+
 const zone = { timeZone: 'Europe/Istanbul' } as const
 const timeLabel = new Intl.DateTimeFormat('tr-TR', { ...zone, hour: '2-digit', minute: '2-digit' })
 const dayLabel = new Intl.DateTimeFormat('tr-TR', { ...zone, day: 'numeric', month: 'short' })
@@ -70,11 +95,14 @@ export function ConsumptionChart({ points, resolution, className }: ConsumptionC
     )
   }
 
-  // Recharts needs a number on a time axis; the ISO text becomes milliseconds.
-  const data = points.map((point) => ({ ...point, time: Date.parse(point.time) }))
   const hourly = resolution === 'HOUR'
-  const spansDays = data.at(-1)!.time - data[0].time >= 24 * HOUR_MS
+  // Recharts needs a number on a time axis; the ISO text becomes milliseconds. Türkiye has no daylight saving, so a day is always 24 hours.
+  const data = withGaps(points, hourly ? HOUR_MS : 24 * HOUR_MS)
+  const times = data.map((point) => point.time)
+  const spansDays = times.at(-1)! - times[0] >= 24 * HOUR_MS
   const showSolar = points.some((point) => point.solarKwh > 0)
+  // hourly over several days: a label per day; daily: a label per point; today: Recharts picks the hours
+  const ticks = hourly ? (spansDays ? midnights(times) : undefined) : times
 
   const tickLabel = (time: number) => (hourly && !spansDays ? timeLabel : dayLabel).format(time)
   const tooltipLabel = (time: number) => (hourly ? fullLabel : dayLabel).format(time)
@@ -83,7 +111,7 @@ export function ConsumptionChart({ points, resolution, className }: ConsumptionC
     <ChartContainer config={chartConfig} className={cn('h-72 w-full', className)}>
       <AreaChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
         {hourly &&
-          bandRanges(data.map((point) => point.time)).map((range) => (
+          bandRanges(times).map((range) => (
             <ReferenceArea
               key={range.from}
               x1={range.from}
@@ -99,6 +127,7 @@ export function ConsumptionChart({ points, resolution, className }: ConsumptionC
           type="number"
           scale="time"
           domain={['dataMin', 'dataMax']}
+          ticks={ticks}
           tickFormatter={tickLabel}
           tickLine={false}
           axisLine={false}
