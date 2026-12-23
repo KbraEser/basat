@@ -16,6 +16,14 @@ Most businesses only find out how much electricity they used when the monthly bi
 - 🚨 **Anomaly alerts** for night-time usage, sudden spikes and offline meters (planned)
 - 🤖 **AI assistant** that explains the data in plain language (planned)
 
+## Screenshots
+
+| Overview | Live consumption |
+|---|---|
+| ![Overview with KPIs, tariff costs and hourly consumption](docs/screenshots/overview.png) | ![Live power per site and meter](docs/screenshots/live.png) |
+| **Site detail** | **Sites** |
+| ![A site's consumption, cost and meters](docs/screenshots/site-detail.png) | ![Sites list with add, edit and delete](docs/screenshots/sites.png) |
+
 ## Architecture
 
 Event-driven, built around Kafka. The solid path already runs end to end; the rest is planned.
@@ -40,7 +48,7 @@ React dashboard ──▶ (Vite proxy, later API Gateway) ──▶ Auth Service
 | `ai-service` | AI assistant with tool calling over real data | ⚪ Planned |
 | `api-gateway` | Single entry point, routing, rate limiting | ⚪ Planned |
 | `simulator` | Generates realistic meter readings; later replays real building data and injects anomalies | 🟡 In progress (synthetic office, hotel and solar profiles done) |
-| `frontend` | React dashboard | 🟡 In progress (Vite, TypeScript, Tailwind and shadcn/ui set up; routing done; dashboard pages next) |
+| `frontend` | React dashboard | 🟢 Done for the current backend (sign-in, overview, live consumption, sites, site detail, profile); alert, report and assistant pages come with their services |
 
 ## Tech stack
 
@@ -50,7 +58,7 @@ Target stack for the whole platform. Items marked ✅ are already in use.
 |---|---|
 | **Backend** | ✅ Java 21 (virtual threads), ✅ Spring Boot 4, ✅ Spring Security, ✅ Spring Data JPA, ✅ JdbcClient, ✅ Flyway, ✅ springdoc-openapi, ✅ JWT (RS256, Nimbus), ✅ Spring Kafka, ✅ WebSocket (STOMP), Spring Cloud Gateway, Spring AI |
 | **Data** | ✅ PostgreSQL 17 + TimescaleDB (hypertables, continuous aggregates), ✅ Redis, ✅ Apache Kafka (KRaft) |
-| **Frontend** | ✅ React 19, ✅ TypeScript, ✅ Vite, ✅ Tailwind CSS, ✅ shadcn/ui, Recharts, TanStack Query, Redux Toolkit |
+| **Frontend** | ✅ React 19, ✅ TypeScript, ✅ Vite, ✅ React Router, ✅ TanStack Query, ✅ Redux Toolkit, ✅ Tailwind CSS, ✅ shadcn/ui, ✅ Recharts, ✅ STOMP.js, ✅ React Hook Form + Yup |
 | **Testing** | ✅ JUnit 5, ✅ Mockito, ✅ AssertJ, ✅ Testcontainers (PostgreSQL, Kafka, Redis), ✅ Awaitility, Vitest, Cypress, k6 |
 | **DevOps** | ✅ Docker, ✅ Docker Compose, ✅ GitHub Actions, Prometheus, Grafana, Loki |
 
@@ -59,7 +67,8 @@ Target stack for the whole platform. Items marked ✅ are already in use.
 - **Event-driven ingestion:** readings go through Kafka keyed by meter (ordering per meter), with retries, a dead-letter topic and an idempotent consumer.
 - **Time series:** TimescaleDB hypertable with hierarchical continuous aggregates (15 min → hourly → daily) bucketed by Istanbul days.
 - **Costs:** three-period tariff as a Strategy (`Tariff` interface), EPDK prices in configuration, `BigDecimal` rounded once at the end.
-- **Live dashboard:** readings pushed over WebSocket (STOMP) the moment they are stored.
+- **Live dashboard:** readings pushed over WebSocket (STOMP) the moment they are stored; the browser turns each meter's interval energy into current power (kW) and marks meters that stop sending.
+- **Frontend:** server data in TanStack Query, UI state in Redux Toolkit, typed one to one with the backend DTOs; the HttpOnly cookie is refreshed silently and never touched by JavaScript.
 - **Multi-tenancy:** the company always comes from the verified token; every query and every live subscription is checked against it.
 - **Security:** RS256 JWTs in HttpOnly, SameSite cookies, verified locally through JWKS; refresh token rotation; Redis sliding-window login limit.
 - **Clean boundaries:** feature packages, service interfaces, DTOs instead of entities, Flyway migrations, common response envelope and RFC 9457 errors.
@@ -112,7 +121,7 @@ Build and run all tests (Docker is the only requirement; Testcontainers starts t
 - [x] Simulator, ingestion and Kafka pipeline into TimescaleDB
 - [x] Dashboard API: consumption, KPIs, tariff costs, CO₂, site comparison
 - [x] Live readings over WebSocket
-- [ ] Dashboard UI with charts and live consumption
+- [x] Dashboard UI with charts and live consumption
 - [ ] Reactive energy penalty detection
 - [ ] Alerts and notifications, with an ML-based anomaly rule
 - [ ] Reports (PDF, Excel) and AI assistant
