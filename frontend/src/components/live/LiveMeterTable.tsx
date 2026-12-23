@@ -1,7 +1,7 @@
 import { StatusPill } from '@/components/common/StatusPill'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import type { MeterLive } from '@/hooks/useLivePower'
-import { formatNumber, formatTime } from '@/lib/format'
+import { formatNumber, formatReadingTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { meterTypeLabels } from '@/types/meter'
 
@@ -61,7 +61,7 @@ export function LiveMeterTable({ meters, siteNames, className }: LiveMeterTableP
                 {silent ? (
                   <StatusPill status="danger">Veri gelmiyor</StatusPill>
                 ) : (
-                  <span className="font-mono text-xs text-muted-foreground tabular-nums">{formatTime(meter.measuredAt)}</span>
+                  <span className="font-mono text-xs text-muted-foreground tabular-nums">{formatReadingTime(meter.measuredAt)}</span>
                 )}
               </TableCell>
             </TableRow>

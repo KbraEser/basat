@@ -9,7 +9,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
+import java.util.List;
+import java.util.UUID;
 
 @Service
 @Slf4j
@@ -34,5 +35,10 @@ public class ReadingServiceImpl implements ReadingService{
         Site site = meter.getSite();
         liveReadingPublisher.publish(site.getTenantId(),site.getId(),new LiveReading(meter.getId(),meter.getSerialNumber(),meter.getType(),message.measuredAt(),message.energyKwh()));
 
+    }
+
+    @Override
+    public List<RecentReading> findRecent(UUID tenantId) {
+        return readingRepository.findRecent(tenantId);
     }
 }

@@ -1,5 +1,8 @@
 package io.basat.monitoring.reading;
 
+import java.util.List;
+import java.util.UUID;
+
 /** Stores readings that arrive from Kafka. */
 public interface ReadingService {
 
@@ -11,4 +14,6 @@ public interface ReadingService {
      */
     void store(ReadingMessage message);
 
+    /** The last 30 readings of each of the company's meters, however old, oldest first. */
+    List<RecentReading> findRecent(UUID tenantId);
 }

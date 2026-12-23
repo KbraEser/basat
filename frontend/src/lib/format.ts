@@ -12,6 +12,15 @@ const timeFormat = new Intl.DateTimeFormat('tr-TR', {
 })
 export const formatTime = (time: number) => timeFormat.format(time)
 
+// Day in Türkiye, e.g. "22 Ara"
+const dayFormat = new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'short' })
+
+// "23:17:01" for today, "22 Ara 23:17:01" for an earlier day, so an old reading is not taken for today's.
+export const formatReadingTime = (time: number) => {
+  const day = dayFormat.format(time)
+  return day === dayFormat.format(Date.now()) ? formatTime(time) : `${day} ${formatTime(time)}`
+}
+
 // First letters of the first two words, e.g. "Ayşe Yılmaz" → "AY"; shown where there is no photo.
 export const initials = (fullName: string) =>
   fullName
