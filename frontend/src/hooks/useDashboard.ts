@@ -2,8 +2,8 @@ import { useQuery } from '@tanstack/react-query'
 import { fetchConsumption, fetchKpis, fetchSiteKpis } from '@/api/dashboard'
 import { useAppSelector } from '@/store/hooks'
 
-// readings arrive every few seconds; refreshing the summaries once a minute is enough for the cards
-const REFRESH_MS = 60 * 1000
+// same pace as the readings, so cost and consumption move together with the live power
+const REFRESH_MS = 10 * 1000
 
 // The period always comes from the store; a site page passes its own site, the overview uses the store's.
 function useFilters(siteIdFromPage?: string) {
