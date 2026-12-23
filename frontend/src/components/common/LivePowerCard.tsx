@@ -11,28 +11,29 @@ interface LivePowerCardProps {
   updatedAt: string | null
   // Whether the WebSocket connection is open.
   connected: boolean
+  // Whether the figure comes from a new reading; false while it is the last known one.
+  live: boolean
   // Which sites the figure covers, e.g. "Tüm tesisler".
   scope: string
 }
 
 const formatKw = (value: number) => value.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
-function statusText(connected: boolean, updatedAt: string | null) {
+function statusText(connected: boolean, live: boolean, updatedAt: string | null) {
+  if (updatedAt && !live) return `Son bilinen değer · ${updatedAt}`
   if (!connected) return 'Bağlantı yok · yeniden deneniyor'
   if (!updatedAt) return 'Bağlandı · ilk okumalar bekleniyor'
   return `Canlı · son okuma ${updatedAt}`
 }
 
 /** Wide card with the live power, updated over WebSocket. */
-export function LivePowerCard({ powerKw, history, updatedAt, connected, scope }: LivePowerCardProps) {
-  const live = connected && updatedAt !== null
-
+export function LivePowerCard({ powerKw, history, updatedAt, connected, live, scope }: LivePowerCardProps) {
   return (
     <section className="glass-card grid gap-4 rounded-xl p-5 md:grid-cols-[auto_1fr] md:items-end md:gap-10">
       <div className="grid gap-2">
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Activity className="size-4 text-tariff-day" aria-hidden="true" />
-          Şu anki güç · {scope}
+          {updatedAt && !live ? 'Son bilinen güç' : 'Şu anki güç'} · {scope}
         </div>
         <p className="font-mono text-5xl font-semibold tracking-tight tabular-nums">
           {powerKw === null ? '—' : formatKw(powerKw)}
@@ -46,7 +47,7 @@ export function LivePowerCard({ powerKw, history, updatedAt, connected, scope }:
             )}
             <span className={cn('relative inline-flex size-2 rounded-full', live ? 'bg-success' : 'bg-muted-foreground/50')} />
           </span>
-          {statusText(connected, updatedAt)}
+          {statusText(connected, live, updatedAt)}
         </p>
       </div>
 

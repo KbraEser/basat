@@ -9,3 +9,8 @@ export interface LiveReading {
   // energy used since the meter's previous reading, not power
   energyKwh: number
 }
+
+// Mirrors RecentReading: a stored reading; unlike a pushed one it says which site it belongs to.
+export interface RecentReading extends LiveReading {
+  siteId: string
+}

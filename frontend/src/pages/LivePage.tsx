@@ -41,10 +41,10 @@ export function LivePage() {
                 title={site.name}
                 value={totals.count === 0 ? '—' : formatNumber(totals.consumptionKw, 1)}
                 unit="kW"
-                caption={totals.count === 0 ? 'Okuma bekleniyor' : 'Şu anki tüketim'}
+                caption={totals.count === 0 ? 'Okuma bekleniyor' : live.live ? 'Şu anki tüketim' : 'Son bilinen tüketim'}
                 stats={[
                   { label: 'GES üretimi', value: totals.solarKw > 0 ? `${formatNumber(totals.solarKw, 1)} kW` : '—' },
-                  { label: 'Canlı sayaç', value: totals.count },
+                  { label: 'Canlı sayaç', value: live.live ? totals.count : 0 },
                 ]}
               />
             )
