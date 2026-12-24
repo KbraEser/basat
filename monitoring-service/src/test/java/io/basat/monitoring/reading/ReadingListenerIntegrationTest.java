@@ -47,6 +47,9 @@ class ReadingListenerIntegrationTest {
     @Value("${app.kafka.readings-dlt-topic}")
     private String deadLetterTopic;
 
+    @Value("${app.kafka.stored-readings-topic}")
+    private String storedReadingsTopic;
+
     @BeforeEach
     void createMeter() {
         UUID siteId = jdbcClient.sql("INSERT INTO sites (tenant_id, name, site_type) VALUES (:t, 'Otel', 'HOTEL') RETURNING id")
@@ -74,6 +77,19 @@ class ReadingListenerIntegrationTest {
     }
 
     @Test
+    void storedReading_isPublishedWithItsCompanySiteAndMeter() {
+        try (Consumer<String, String> storedReadings = consumerOf(storedReadingsTopic)) {
+            send("EM-TEST-001", readingJson("EM-TEST-001", "2026-11-09T10:15:00Z"));
+
+            ConsumerRecord<String, String> stored = KafkaTestUtils.getSingleRecord(storedReadings, storedReadingsTopic, Duration.ofSeconds(15));
+
+            assertThat(stored.key()).isEqualTo("EM-TEST-001");
+            assertThat(stored.value()).contains("\"tenantId\":\"", "\"siteName\":\"Otel\"", "\"meterName\":\"Ana Pano\"",
+                    "\"meterType\":\"ELECTRICITY\"", "\"measuredAt\":\"2026-11-09T10:15:00Z\"", "\"energyKwh\":0.6944");
+        }
+    }
+
+    @Test
     void sameReadingSentTwice_isStoredOnce() {
         String json = readingJson("EM-TEST-001", "2026-11-09T10:15:00Z");
         send("EM-TEST-001", json);
@@ -87,7 +103,7 @@ class ReadingListenerIntegrationTest {
 
     @Test
     void readingForUnknownMeter_goesToDeadLetterTopic() {
-        try (Consumer<String, String> deadLetters = deadLetterConsumer()) {
+        try (Consumer<String, String> deadLetters = consumerOf(deadLetterTopic)) {
             send("EM-UNKNOWN-999", readingJson("EM-UNKNOWN-999", "2026-11-09T10:15:00Z"));
 
             ConsumerRecord<String, String> failed = KafkaTestUtils.getSingleRecord(deadLetters, deadLetterTopic, Duration.ofSeconds(15));
@@ -101,7 +117,7 @@ class ReadingListenerIntegrationTest {
 
     @Test
     void messageThatIsNotValidJson_goesToDeadLetterTopicUnchanged() {
-        try (Consumer<String, String> deadLetters = deadLetterConsumer()) {
+        try (Consumer<String, String> deadLetters = consumerOf(deadLetterTopic)) {
             send("EM-TEST-001", "this is not json");
 
             ConsumerRecord<String, String> failed = KafkaTestUtils.getSingleRecord(deadLetters, deadLetterTopic, Duration.ofSeconds(15));
@@ -111,14 +127,14 @@ class ReadingListenerIntegrationTest {
         }
     }
 
-    private Consumer<String, String> deadLetterConsumer() {
+    private Consumer<String, String> consumerOf(String topicName) {
         Map<String, Object> props = Map.of(
                 ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, kafka.getBootstrapServers(),
-                ConsumerConfig.GROUP_ID_CONFIG, "dlt-test-" + UUID.randomUUID(),
+                ConsumerConfig.GROUP_ID_CONFIG, "test-" + UUID.randomUUID(),
                 ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "latest");
         Consumer<String, String> consumer = new DefaultKafkaConsumerFactory<>(props, new StringDeserializer(), new StringDeserializer())
                 .createConsumer();
-        consumer.subscribe(List.of(deadLetterTopic));
+        consumer.subscribe(List.of(topicName));
         // wait until partitions are assigned, so the consumer starts at the current end of the topic
         await().atMost(Duration.ofSeconds(15)).until(() -> {
             consumer.poll(Duration.ofMillis(100));

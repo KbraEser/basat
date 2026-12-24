@@ -46,6 +46,9 @@ class ReadingServiceImplTest {
     @Mock
     private LiveReadingPublisher liveReadingPublisher;
 
+    @Mock
+    private StoredReadingPublisher storedReadingPublisher;
+
     @InjectMocks
     private ReadingServiceImpl readingService;
 
@@ -79,6 +82,7 @@ class ReadingServiceImplTest {
         readingService.store(MESSAGE);
 
         verify(liveReadingPublisher, never()).publish(any(), any(), any());
+        verify(storedReadingPublisher, never()).publish(any());
     }
 
     @Test
@@ -86,6 +90,6 @@ class ReadingServiceImplTest {
         when(meterRepository.findBySerialNumber("EM-2024-001")).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> readingService.store(MESSAGE)).isInstanceOf(UnknownMeterException.class);
-        verifyNoInteractions(readingRepository, liveReadingPublisher);
+        verifyNoInteractions(readingRepository, liveReadingPublisher, storedReadingPublisher);
     }
 }
