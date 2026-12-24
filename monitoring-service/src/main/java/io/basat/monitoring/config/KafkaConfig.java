@@ -36,6 +36,11 @@ public class KafkaConfig {
     }
 
     @Bean
+    public NewTopic storedReadingsTopic(@Value("${app.kafka.stored-readings-topic}") String name) {
+        return TopicBuilder.name(name).partitions(3).replicas(1).build();
+    }
+
+    @Bean
     public DefaultErrorHandler kafkaErrorHandler(ProducerFactory<Object, Object> producerFactory) {
         DeadLetterPublishingRecoverer deadLetterPublisher = new DeadLetterPublishingRecoverer(
                 deadLetterTemplates(producerFactory),
