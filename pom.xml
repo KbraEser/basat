@@ -34,6 +34,7 @@
         <module>monitoring-service</module>
         <module>ingestion-service</module>
         <module>simulator</module>
+        <module>alert-service</module>
     </modules>
 
     <dependencyManagement>
