@@ -15,6 +15,6 @@ public class ThresholdRule {
             return false;
         }
         return power.kw().compareTo(limitKw) > 0;
-        
+
     }
 }
