@@ -1,0 +1,12 @@
+package io.basat.alert.alert;
+
+import io.basat.alert.rule.RuleType;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.Optional;
+import java.util.UUID;
+
+public interface AlertRepository extends JpaRepository<Alert, UUID> {
+
+    Optional<Alert> findByMeterIdAndRuleAndStatusNot(UUID meterId, RuleType rule, AlertStatus status);
+}
