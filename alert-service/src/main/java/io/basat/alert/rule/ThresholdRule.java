@@ -1,9 +1,11 @@
 package io.basat.alert.rule;
 
 import io.basat.alert.reading.MeterType;
+import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 
+@Component
 public class ThresholdRule {
 
     /** @param limitKw the limit the user entered; null if none was entered */
