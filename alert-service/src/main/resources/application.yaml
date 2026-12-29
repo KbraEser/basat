@@ -35,3 +35,6 @@ server:
 app:
   kafka:
     stored-readings-topic: meter.readings.stored
+  alert:
+    # a shorter peak, such as a starting compressor, is not worth an alert
+    open-after: 1m

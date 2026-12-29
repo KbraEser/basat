@@ -43,33 +43,34 @@ class AlertServiceIntegrationTest {
     }
 
     @Test
-    void powerAboveTheLimit_opensOneAlertAndClosesItWhenBackToNormal() {
+    void powerAboveTheLimitForAMinute_opensOneAlertAndClosesItWhenBackToNormal() {
         limitRepository.save(new MeterLimit(meterId, UUID.randomUUID(), new BigDecimal("200")));
 
-        check(0, "150");
+        check(0, "210");
+        check(10, "190");
+        check(20, "215");
+        check(50, "220");
         assertThat(alertRepository.findAll()).isEmpty();
 
-        check(10, "210");
-        check(20, "215");
+        check(80, "218");
+        check(90, "230");
         assertThat(alertRepository.findAll()).singleElement().satisfies(alert -> {
             assertThat(alert.getStatus()).isEqualTo(AlertStatus.OPEN);
-            assertThat(alert.getPowerKw()).isEqualByComparingTo("210");
-            assertThat(alert.getOpenedAt()).isEqualTo(START.plusSeconds(10));
+            assertThat(alert.getPowerKw()).isEqualByComparingTo("218");
+            assertThat(alert.getOpenedAt()).isEqualTo(START.plusSeconds(80));
         });
 
-        check(30, "180");
+        check(100, "180");
         assertThat(alertRepository.findAll()).singleElement().satisfies(alert -> {
             assertThat(alert.getStatus()).isEqualTo(AlertStatus.CLOSED);
-            assertThat(alert.getClosedAt()).isEqualTo(START.plusSeconds(30));
+            assertThat(alert.getClosedAt()).isEqualTo(START.plusSeconds(100));
         });
-
-        check(40, "220");
-        assertThat(alertRepository.findAll()).hasSize(2);
     }
 
     @Test
     void meterWithoutALimit_neverOpensAnAlert() {
         check(0, "9999");
+        check(120, "9999");
 
         assertThat(alertRepository.findAll()).isEmpty();
     }
